@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>EVAC-NET · Campus Evacuation Navigation</title>
+<meta name="description" content="Web-based evacuation navigation system for the CEIT, DCEEE/DCEA, DIET and DIT buildings, CvSU Indang.">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<!-- The vendored three.js add-ons (GLTFLoader, OrbitControls, BufferGeometryUtils)
+     import from the bare specifier 'three'. Without this map the browser throws
+     "Failed to resolve module specifier" and the 3D stage never leaves its loader.
+     Paths are relative so the app works from any sub-directory or preview proxy. -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "./assets/vendor/three.module.min.js",
+    "three/addons/": "./assets/vendor/"
+  }
+}
+</script>
+</head>
+<body class="booting">
+
+<div class="boot" id="boot" aria-hidden="true">
+  <div class="boot__mark">
+    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3 4.5 6v5.5c0 4.4 3 8.4 7.5 9.5 4.5-1.1 7.5-5.1 7.5-9.5V6L12 3Z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </svg>
+  </div>
+  <b class="boot__name">EVAC<span>·</span>NET</b>
+  <span class="boot__sub">Campus evacuation navigation system</span>
+  <div class="boot__bar"><i></i></div>
+</div>
+
+<div class="app">
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand__mark">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3 4.5 6v5.5c0 4.4 3 8.4 7.5 9.5 4.5-1.1 7.5-5.1 7.5-9.5V6L12 3Z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <div class="brand__txt"><b>EVAC<span>·</span>NET</b><em>Evacuation navigation</em></div>
+    </div>
+
+    <div class="crumbs" id="crumbs"></div>
+
+    <div class="topbar__right">
+      <button class="status-pill status-pill--normal" id="statusPill" title="Click to preview alert states"></button>
+      <label class="picker picker--sm" title="Selected building">
+        <span class="picker__label">Building</span>
+        <select id="bselect" aria-label="Selected building"></select>
+      </label>
+      <label class="picker picker--sm" title="Selected floor">
+        <span class="picker__label">Floor</span>
+        <select id="fselect" aria-label="Selected floor"></select>
+      </label>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle theme"></button>
+    </div>
+  </header>
+
+  <!-- ============ VIEW MODE BAR ============ -->
+  <div class="viewmodebar">
+    <div class="viewmode-wrap">
+      <span class="viewmode-label">View mode</span>
+      <div class="viewmode" id="viewmode" role="tablist" aria-label="View mode"></div>
+    </div>
+    <p class="viewhint" id="viewhint"></p>
+  </div>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <div class="primary">
+      <div class="stage" id="stage" aria-live="polite"></div>
+      <div class="focuscard-host" id="focusCard"></div>
+    </div>
+
+    <!-- ---------- RIGHT RAIL ---------- -->
+    <aside class="rail" aria-label="Room directory and selection">
+      <section class="rail-card rail-card--dir">
+        <div class="rail-head">
+          <span class="rail-eyebrow">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            Search rooms
+          </span>
+          <span class="rail-count" id="dirCount">rooms</span>
+        </div>
+
+        <div class="dir-search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input id="dirSearch" type="search" placeholder="Room name or number…" aria-label="Search rooms" autocomplete="off">
+          <button id="dirSearchClear" aria-label="Clear search" class="dir-clear">×</button>
+        </div>
+
+        <div class="dir-filters" id="dirFilters">
+          <button class="chip is-on" data-bld="all">All</button>
+          <button class="chip" data-bld="dit">DIT</button>
+          <button class="chip" data-bld="ceit">CEIT</button>
+          <button class="chip" data-bld="dceee">DCEEE</button>
+          <button class="chip" data-bld="diet">DIET</button>
+        </div>
+
+        <div class="dir-scroll">
+          <div class="dir-list" id="dirList"></div>
+        </div>
+
+        <div class="dir-foot">
+          <button class="dir-toggle" id="dirToggleAll">Expand / collapse all</button>
+          <span class="dir-note">Sorted by building → floor, as in the 2026 evac sheets.</span>
+        </div>
+      </section>
+
+      <section class="rail-card" id="railBuilding"></section>
+      <section class="rail-card rail-card--status" id="railStatus"></section>
+    </aside>
+  </main>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/plan.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

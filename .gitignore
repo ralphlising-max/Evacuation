@@ -1,0 +1,21 @@
+# Dependencies & build output
+node_modules/
+dist/
+build/
+out/
+*.log
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Python tooling caches (the QA harness lives outside this repo)
+__pycache__/
+*.py[cod]
+.venv/
+
+# Temporary render/QA output
+/tmp/
+*.tmp
